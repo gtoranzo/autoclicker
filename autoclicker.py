@@ -5,6 +5,7 @@ import time
 from pynput.mouse import Button, Controller
 from pynput import keyboard
 
+
 class AutoClickerApp:
     def __init__(self, root):
         self.root = root
@@ -26,14 +27,14 @@ class AutoClickerApp:
 
         self.mouse_button_var = tk.StringVar(value="Left")
         self.click_type_var = tk.StringVar(value="Single")
-        
-        self.repeat_mode_var = tk.IntVar(value=2) # 1: Veces, 2: Hasta detener
+
+        self.repeat_mode_var = tk.IntVar(value=2)  # 1: Veces, 2: Hasta detener
         self.repeat_times_var = tk.StringVar(value="1")
-        
-        self.cursor_mode_var = tk.IntVar(value=1) # 1: Actual, 2: Pick location
+
+        self.cursor_mode_var = tk.IntVar(value=1)  # 1: Actual, 2: Pick location
         self.pos_x_var = tk.StringVar(value="0")
         self.pos_y_var = tk.StringVar(value="0")
-        
+
         self.picked_x = 0
         self.picked_y = 0
         self.picking = False
@@ -47,15 +48,21 @@ class AutoClickerApp:
         frame_interval = ttk.LabelFrame(self.root, text="Click interval")
         frame_interval.place(x=15, y=10, width=430, height=60)
 
-        ttk.Entry(frame_interval, textvariable=self.hours_var, width=6).place(x=10, y=10)
+        ttk.Entry(frame_interval, textvariable=self.hours_var, width=6).place(
+            x=10, y=10
+        )
         ttk.Label(frame_interval, text="horas").place(x=55, y=12)
-        
-        ttk.Entry(frame_interval, textvariable=self.mins_var, width=6).place(x=105, y=10)
+
+        ttk.Entry(frame_interval, textvariable=self.mins_var, width=6).place(
+            x=105, y=10
+        )
         ttk.Label(frame_interval, text="minutos").place(x=150, y=12)
-        
-        ttk.Entry(frame_interval, textvariable=self.secs_var, width=6).place(x=195, y=10)
+
+        ttk.Entry(frame_interval, textvariable=self.secs_var, width=6).place(
+            x=195, y=10
+        )
         ttk.Label(frame_interval, text="segundos").place(x=240, y=12)
-        
+
         ttk.Entry(frame_interval, textvariable=self.ms_var, width=6).place(x=285, y=10)
         ttk.Label(frame_interval, text="millisegundos").place(x=335, y=12)
 
@@ -64,51 +71,106 @@ class AutoClickerApp:
         frame_options.place(x=15, y=80, width=210, height=85)
 
         ttk.Label(frame_options, text="Mouse button:").place(x=10, y=15)
-        ttk.Combobox(frame_options, textvariable=self.mouse_button_var, values=["Left", "Right", "Middle"], state="readonly", width=12).place(x=95, y=12)
+        ttk.Combobox(
+            frame_options,
+            textvariable=self.mouse_button_var,
+            values=["Left", "Right", "Middle"],
+            state="readonly",
+            width=12,
+        ).place(x=95, y=12)
 
         ttk.Label(frame_options, text="Click type:").place(x=10, y=45)
-        ttk.Combobox(frame_options, textvariable=self.click_type_var, values=["Single", "Double"], state="readonly", width=12).place(x=95, y=42)
+        ttk.Combobox(
+            frame_options,
+            textvariable=self.click_type_var,
+            values=["Single", "Double"],
+            state="readonly",
+            width=12,
+        ).place(x=95, y=42)
 
         # --- Click repeat ---
         frame_repeat = ttk.LabelFrame(self.root, text="Click repeat")
         frame_repeat.place(x=235, y=80, width=210, height=85)
 
-        ttk.Radiobutton(frame_repeat, text="Repeat", variable=self.repeat_mode_var, value=1).place(x=10, y=12)
-        spin = ttk.Spinbox(frame_repeat, from_=1, to=999999, textvariable=self.repeat_times_var, width=7)
+        ttk.Radiobutton(
+            frame_repeat, text="Repeat", variable=self.repeat_mode_var, value=1
+        ).place(x=10, y=12)
+        spin = ttk.Spinbox(
+            frame_repeat,
+            from_=1,
+            to=999999,
+            textvariable=self.repeat_times_var,
+            width=7,
+        )
         spin.place(x=85, y=12)
         ttk.Label(frame_repeat, text="times").place(x=150, y=12)
 
-        ttk.Radiobutton(frame_repeat, text="Repeat until stopped", variable=self.repeat_mode_var, value=2).place(x=10, y=42)
+        ttk.Radiobutton(
+            frame_repeat,
+            text="Repeat until stopped",
+            variable=self.repeat_mode_var,
+            value=2,
+        ).place(x=10, y=42)
 
         # --- Cursor position ---
         frame_cursor = ttk.LabelFrame(self.root, text="Cursor position")
         frame_cursor.place(x=15, y=175, width=430, height=65)
 
-        ttk.Radiobutton(frame_cursor, text="Current location", variable=self.cursor_mode_var, value=1).place(x=10, y=15)
-        ttk.Radiobutton(frame_cursor, text="", variable=self.cursor_mode_var, value=2).place(x=155, y=15)
-        
-        btn_pick = ttk.Button(frame_cursor, text="Pick location", command=self.enable_pick)
+        ttk.Radiobutton(
+            frame_cursor,
+            text="Current location",
+            variable=self.cursor_mode_var,
+            value=1,
+        ).place(x=10, y=15)
+        ttk.Radiobutton(
+            frame_cursor, text="", variable=self.cursor_mode_var, value=2
+        ).place(x=155, y=15)
+
+        btn_pick = ttk.Button(
+            frame_cursor, text="Pick location", command=self.enable_pick
+        )
         btn_pick.place(x=175, y=10, width=110, height=25)
 
         ttk.Label(frame_cursor, text="X").place(x=300, y=15)
-        entry_x = ttk.Entry(frame_cursor, textvariable=self.pos_x_var, width=6, state="readonly")
+        entry_x = ttk.Entry(
+            frame_cursor, textvariable=self.pos_x_var, width=6, state="readonly"
+        )
         entry_x.place(x=315, y=10)
 
         ttk.Label(frame_cursor, text="Y").place(x=365, y=15)
-        entry_y = ttk.Entry(frame_cursor, textvariable=self.pos_y_var, width=6, state="readonly")
+        entry_y = ttk.Entry(
+            frame_cursor, textvariable=self.pos_y_var, width=6, state="readonly"
+        )
         entry_y.place(x=380, y=10)
 
         # --- Botones inferiores ---
-        self.btn_start = ttk.Button(self.root, text="Start (F6)", command=self.start_clicking)
+        self.btn_start = ttk.Button(
+            self.root, text="Start (F6)", command=self.start_clicking
+        )
         self.btn_start.place(x=15, y=250, width=210, height=40)
 
-        self.btn_stop = ttk.Button(self.root, text="Stop (F6)", command=self.stop_clicking, state="disabled")
+        self.btn_stop = ttk.Button(
+            self.root, text="Stop (F6)", command=self.stop_clicking, state="disabled"
+        )
         self.btn_stop.place(x=235, y=250, width=210, height=40)
 
-        btn_hotkey = ttk.Button(self.root, text="Hotkey setting", command=lambda: messagebox.showinfo("Hotkey", "La tecla configurada es F6 para iniciar/detener."))
+        btn_hotkey = ttk.Button(
+            self.root,
+            text="Hotkey setting",
+            command=lambda: messagebox.showinfo(
+                "Hotkey", "La tecla configurada es F6 para iniciar/detener."
+            ),
+        )
         btn_hotkey.place(x=15, y=300, width=210, height=40)
 
-        btn_help = ttk.Button(self.root, text="Help? >>", command=lambda: messagebox.showinfo("Ayuda", "Selecciona 'Current location' para hacer clic mientras mueves el ratón."))
+        btn_help = ttk.Button(
+            self.root,
+            text="Help? >>",
+            command=lambda: messagebox.showinfo(
+                "Ayuda",
+                "Selecciona 'Current location' para hacer clic mientras mueves el ratón.",
+            ),
+        )
         btn_help.place(x=235, y=300, width=210, height=40)
 
     def update_cursor_position(self):
@@ -159,22 +221,18 @@ class AutoClickerApp:
 
     def click_loop(self):
         interval = self.get_interval()
-        
+
         # Configurar botón
-        btn_map = {
-            "Left": Button.left,
-            "Right": Button.right,
-            "Middle": Button.middle
-        }
+        btn_map = {"Left": Button.left, "Right": Button.right, "Middle": Button.middle}
         button = btn_map.get(self.mouse_button_var.get(), Button.left)
         clicks_per_cycle = 2 if self.click_type_var.get() == "Double" else 1
 
         # Configurar repeticiones
         max_repeats = int(self.repeat_times_var.get() or 1)
-        repeat_until_stopped = (self.repeat_mode_var.get() == 2)
+        repeat_until_stopped = self.repeat_mode_var.get() == 2
 
         # Configurar posición
-        use_current_location = (self.cursor_mode_var.get() == 1)
+        use_current_location = self.cursor_mode_var.get() == 1
         target_x, target_y = self.picked_x, self.picked_y
 
         count = 0
@@ -185,9 +243,10 @@ class AutoClickerApp:
                 self.mouse.position = (target_x, target_y)
 
             for _ in range(clicks_per_cycle):
-                if not self.running: break
+                if not self.running:
+                    break
                 self.mouse.click(button)
-                time.sleep(0.01) # Pequeña pausa para doble clic
+                time.sleep(0.01)  # Pequeña pausa para doble clic
 
             count += 1
             if not repeat_until_stopped and count >= max_repeats:
@@ -206,13 +265,12 @@ class AutoClickerApp:
                     self.root.after(0, self.stop_clicking)
                 else:
                     self.root.after(0, self.start_clicking)
-        
+
         self.listener = keyboard.Listener(on_press=on_press)
         self.listener.start()
+
 
 if __name__ == "__main__":
     root = tk.Tk()
     app = AutoClickerApp(root)
     root.mainloop()
-
-

@@ -1,1 +1,0 @@
-pyinstaller --console --onefile --name="AutoClicker_1.0" autoclicker.py
