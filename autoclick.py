@@ -19,6 +19,25 @@ class AutoClickerApp:
         self.click_thread = None
         self.listener = None
 
+        # Hotkey configurable
+        self.hotkey = keyboard.Key.f6
+        self.hotkey_display = "F6"
+        self.setting_hotkey = False
+        self._modifier_keys = {
+            keyboard.Key.shift,
+            keyboard.Key.shift_l,
+            keyboard.Key.shift_r,
+            keyboard.Key.ctrl,
+            keyboard.Key.ctrl_l,
+            keyboard.Key.ctrl_r,
+            keyboard.Key.alt,
+            keyboard.Key.alt_l,
+            keyboard.Key.alt_r,
+            keyboard.Key.cmd,
+            keyboard.Key.cmd_l,
+            keyboard.Key.cmd_r,
+        }
+
         # Variables de la interfaz
         self.hours_var = tk.StringVar(value="0")
         self.mins_var = tk.StringVar(value="0")
@@ -28,10 +47,10 @@ class AutoClickerApp:
         self.mouse_button_var = tk.StringVar(value="Izquierdo")
         self.click_type_var = tk.StringVar(value="Simple")
 
-        self.repeat_mode_var = tk.IntVar(value=2)  # 1: Veces, 2: Hasta detener
+        self.repeat_mode_var = tk.IntVar(value=2)
         self.repeat_times_var = tk.StringVar(value="1")
 
-        self.cursor_mode_var = tk.IntVar(value=1)  # 1: Actual, 2: Seleccionar
+        self.cursor_mode_var = tk.IntVar(value=1)
         self.pos_x_var = tk.StringVar(value="0")
         self.pos_y_var = tk.StringVar(value="0")
 
@@ -123,76 +142,133 @@ class AutoClickerApp:
             value=1,
         ).place(x=10, y=15)
         ttk.Radiobutton(
-            frame_cursor, text="", variable=self.cursor_mode_var, value=2
+            frame_cursor,
+            text="",
+            variable=self.cursor_mode_var,
+            value=2,
         ).place(x=155, y=15)
 
         btn_pick = ttk.Button(
-            frame_cursor, text="Seleccionar ubicación", command=self.enable_pick
+            frame_cursor,
+            text="Seleccionar ubicación",
+            command=self.enable_pick,
         )
         btn_pick.place(x=175, y=10, width=110, height=25)
 
         ttk.Label(frame_cursor, text="X").place(x=300, y=15)
         entry_x = ttk.Entry(
-            frame_cursor, textvariable=self.pos_x_var, width=6, state="readonly"
+            frame_cursor,
+            textvariable=self.pos_x_var,
+            width=6,
+            state="readonly",
         )
         entry_x.place(x=315, y=10)
 
         ttk.Label(frame_cursor, text="Y").place(x=365, y=15)
         entry_y = ttk.Entry(
-            frame_cursor, textvariable=self.pos_y_var, width=6, state="readonly"
+            frame_cursor,
+            textvariable=self.pos_y_var,
+            width=6,
+            state="readonly",
         )
         entry_y.place(x=380, y=10)
 
         # --- Botones inferiores ---
         self.btn_start = ttk.Button(
-            self.root, text="Iniciar (F6)", command=self.start_clicking
+            self.root,
+            text=f"Iniciar ({self.hotkey_display})",
+            command=self.start_clicking,
         )
         self.btn_start.place(x=15, y=250, width=210, height=40)
 
         self.btn_stop = ttk.Button(
-            self.root, text="Detener (F6)", command=self.stop_clicking, state="disabled"
+            self.root,
+            text=f"Detener ({self.hotkey_display})",
+            command=self.stop_clicking,
+            state="disabled",
         )
         self.btn_stop.place(x=235, y=250, width=210, height=40)
 
-        btn_hotkey = ttk.Button(
+        self.btn_hotkey = ttk.Button(
             self.root,
             text="Configurar tecla",
-            command=lambda: messagebox.showinfo(
-                "Atajo de teclado", "La tecla configurada es F6 para iniciar/detener."
-            ),
+            command=self.configure_hotkey,
         )
-        btn_hotkey.place(x=15, y=300, width=210, height=40)
+        self.btn_hotkey.place(x=15, y=300, width=210, height=40)
 
         btn_help = ttk.Button(
             self.root,
             text="¿Ayuda? >>",
             command=lambda: messagebox.showinfo(
                 "Ayuda",
-                "Selecciona 'Ubicación actual' para hacer clic mientras mueves el ratón.",
+                "Selecciona 'Ubicación actual' para hacer clic mientras mueves el ratón.\n"
+                f"Usa 'Configurar tecla' para cambiar la tecla de inicio/detención (actual: {self.hotkey_display}).",
             ),
         )
         btn_help.place(x=235, y=300, width=210, height=40)
 
+    # ---------- Helpers de tecla ----------
+    def _is_hotkey(self, key):
+        if isinstance(self.hotkey, keyboard.Key):
+            return isinstance(key, keyboard.Key) and key == self.hotkey
+        if isinstance(self.hotkey, keyboard.KeyCode):
+            if not isinstance(key, keyboard.KeyCode):
+                return False
+            return self.hotkey.char is not None and key.char == self.hotkey.char
+        return False
+
+    def _get_key_display(self, key):
+        if isinstance(key, keyboard.Key):
+            return key.name.upper()
+        if isinstance(key, keyboard.KeyCode) and key.char:
+            return key.char.upper()
+        return "?"
+
+    def _update_button_texts(self):
+        if self.picking:
+            self.btn_start.config(text="Haz clic en pantalla...")
+        else:
+            self.btn_start.config(text=f"Iniciar ({self.hotkey_display})")
+        self.btn_stop.config(text=f"Detener ({self.hotkey_display})")
+
+    def configure_hotkey(self):
+        if self.picking:
+            messagebox.showinfo("Info", "Termina de seleccionar la ubicación primero.")
+            return
+        self.btn_hotkey.config(text="Presiona una tecla...")
+        # Pequeño delay para que no se capture la tecla que activó el botón
+        self.root.after(100, self._enable_hotkey_capture)
+
+    def _enable_hotkey_capture(self):
+        self.setting_hotkey = True
+
+    def _apply_hotkey(self, key):
+        self.hotkey = key
+        self.hotkey_display = self._get_key_display(key)
+        self.btn_hotkey.config(text="Configurar tecla")
+        self._update_button_texts()
+
+    # ---------- Cursor / pickup ----------
     def update_cursor_position(self):
         if not self.picking:
             x, y = self.mouse.position
             self.pos_x_var.set(str(int(x)))
             self.pos_y_var.set(str(int(y)))
         else:
-            # Cuando está en modo Seleccionar, al hacer clic guarda la posición
             if self.mouse.pressed(Button.left):
                 self.picked_x, self.picked_y = self.mouse.position
                 self.pos_x_var.set(str(int(self.picked_x)))
                 self.pos_y_var.set(str(int(self.picked_y)))
                 self.cursor_mode_var.set(2)
                 self.picking = False
-                self.btn_start.config(text="Iniciar (F6)")
+                self._update_button_texts()
         self.root.after(50, self.update_cursor_position)
 
     def enable_pick(self):
         self.picking = True
-        self.btn_start.config(text="Haz clic en pantalla...")
+        self._update_button_texts()
 
+    # ---------- Clicking ----------
     def get_interval(self):
         try:
             h = int(self.hours_var.get() or 0)
@@ -222,7 +298,6 @@ class AutoClickerApp:
     def click_loop(self):
         interval = self.get_interval()
 
-        # Configurar botón (claves en español, coinciden con el Combobox)
         btn_map = {
             "Izquierdo": Button.left,
             "Derecho": Button.right,
@@ -231,11 +306,9 @@ class AutoClickerApp:
         button = btn_map.get(self.mouse_button_var.get(), Button.left)
         clicks_per_cycle = 2 if self.click_type_var.get() == "Doble" else 1
 
-        # Configurar repeticiones
         max_repeats = int(self.repeat_times_var.get() or 1)
         repeat_until_stopped = self.repeat_mode_var.get() == 2
 
-        # Configurar posición
         use_current_location = self.cursor_mode_var.get() == 1
         target_x, target_y = self.picked_x, self.picked_y
 
@@ -250,21 +323,29 @@ class AutoClickerApp:
                 if not self.running:
                     break
                 self.mouse.click(button)
-                time.sleep(0.01)  # Pequeña pausa para doble clic
+                time.sleep(0.01)
 
             count += 1
             if not repeat_until_stopped and count >= max_repeats:
                 self.root.after(0, self.stop_clicking)
                 break
 
-            # Esperar el intervalo exacto
             elapsed = time.time() - start_time
             sleep_time = interval - (elapsed % interval) if interval > 0 else 0
             time.sleep(max(0.001, sleep_time))
 
+    # ---------- Listener de teclado ----------
     def start_keyboard_listener(self):
         def on_press(key):
-            if key == keyboard.Key.f6:
+            # Modo captura de nueva tecla
+            if self.setting_hotkey:
+                if key in self._modifier_keys:
+                    return  # Ignorar modificadores solos
+                self.setting_hotkey = False
+                self.root.after(0, lambda k=key: self._apply_hotkey(k))
+                return
+            # Modo normal: comprobar hotkey
+            if self._is_hotkey(key):
                 if self.running:
                     self.root.after(0, self.stop_clicking)
                 else:
