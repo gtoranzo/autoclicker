@@ -1,0 +1,33 @@
+{
+  "mins": "0",
+  "secs": "2",
+  "repeat_mode": 2,
+  "repeat_times": "1",
+  "diameter": 30,
+  "targets": [
+    {
+      "x": 25,
+      "y": 407,
+      "radius": 15,
+      "interval": 1.0
+    },
+    {
+      "x": 696,
+      "y": 699,
+      "radius": 15,
+      "interval": 1.0
+    },
+    {
+      "x": 596,
+      "y": 419,
+      "radius": 15,
+      "interval": 2.0
+    },
+    {
+      "x": 841,
+      "y": 630,
+      "radius": 15,
+      "interval": 2.0
+    }
+  ]
+}
